@@ -236,16 +236,17 @@ const unassignedStudentsCount = unassignedStudents.length;
         </article>
       ))}
 
-      <article
+      <article title="Click to view"
        onClick={() => setShowUnassignedModal(true)}
-          className="cursor-pointer text-center rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition"
+          className="cursor-pointer text-center rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:scale-105 transition-all" 
         >
              <p className="text-sm text-gray-500 font-medium mb-2">
                 Students Without Class
               </p>
           <div className="mr-30 flex  items-center justify-center   gap-20">
             <div className="text-red-500 text-xl">
-              <FaCircleXmark />
+              {/* <FaCircleXmark className="animate-spin [animation-duration:3s]"/> */}
+              <FaCircleXmark className="animate-[flip-horizontal_2s_linear_infinite] shadow-md"/>
             </div>
 
               <div className=" mt-1">
