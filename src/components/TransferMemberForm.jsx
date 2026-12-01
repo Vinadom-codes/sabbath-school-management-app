@@ -2,13 +2,7 @@
 import { useState, useEffect } from "react";
 import { FaX, FaArrowRightArrowLeft, FaChevronDown } from "react-icons/fa6";
 
-const TransferMemberForm = ({
-  selectedMember,
-  actionUnits = [],
-  onClose,
-  onTransfer,
-  isSubmitting = false,
-}) => {
+const TransferMemberForm = ({selectedMember, actionUnits = [], onClose, onTransfer, isSubmitting = false,}) => {
   const [selectedClassId, setSelectedClassId] = useState("");
 
   // Reset the destination whenever a different member is selected.

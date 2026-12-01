@@ -1,9 +1,10 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { ClipLoader } from "react-spinners";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import AddMember from "../components/AddMember";
+import SearchableDropdown from "../components/SearchBox";
 
 const API_BASE = "/request/api/v1";
 
@@ -67,7 +68,7 @@ function DataTable({title, people, search, setSearch, loading, emptyMessage, sho
   });
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-y-auto max-h-100 rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-slate-800">
@@ -489,7 +490,7 @@ useEffect(() => {
 
     setLoadingStaff(true);
 
-    console.log("Fetching staff for class:", classId);
+    
     try {
       const result = await apiRequest(
         `/classes/${encodeURIComponent(classId)}/staffs`
@@ -790,6 +791,7 @@ const csvContent = [
 
   toast.success("Action Unit members exported successfully!");
 };
+
 
   return (
     <main id="main" className="ml-0 min-h-screen min-w-0 bg-slate-50 px-4 py-6 sm:px-6 lg:ml-20 lg:px-8">
@@ -1100,7 +1102,7 @@ const csvContent = [
                 </button>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-y-auto max-h-100 rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-200 p-4">
                   <h3 className="font-semibold text-slate-800">Attendance Records</h3>
                   <p className="mt-1 text-sm text-slate-500">
@@ -1539,28 +1541,10 @@ const csvContent = [
                   <h3 className="font-semibold text-slate-900">
                     Assign Staff to {selectedClass?.name}
                   </h3>
-
+    
                   <div>
-                    <select
-                        id="staff-user-id"
-                        required
-                        value={staffForm.user_id}
-                        onChange={(event) =>
-                        setStaffForm({
-                            ...staffForm,
-                            user_id: event.target.value,
-                        })
-                        }
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    >
-                        <option value="">Select a registered student</option>
-
-                        {members.map((user) => (
-                        <option key={user.id} value={user.id}>
-                            {user.first_name} {user.last_name} — {user.email}
-                        </option>
-                        ))}
-                    </select>
+                    
+                    <SearchableDropdown options={members} setStaffForm={setStaffForm} staffForm={staffForm}/>
                     
                   </div>
 

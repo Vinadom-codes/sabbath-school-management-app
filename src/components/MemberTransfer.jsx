@@ -75,9 +75,7 @@ const MemberTransfer = () => {
             firstName: member.first_name || "",
             lastName: member.last_name || "",
 
-            fullName: `${member.first_name || ""} ${
-                member.last_name || ""
-            }`.trim(),
+            fullName: `${member.first_name || ""} ${member.last_name || ""}`.trim(),
 
             gender: member.gender || "—",
 
@@ -98,7 +96,7 @@ const MemberTransfer = () => {
     } catch (error) {
       console.error("Fetch error:", error);
 
-      toast("Unable to load members.","error");
+      toast.error("Unable to load members.","error");
 
     } finally {
       setLoading(false);
