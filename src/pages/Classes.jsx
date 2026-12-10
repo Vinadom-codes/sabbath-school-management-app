@@ -6,7 +6,7 @@ import "react-toastify/dist/ReactToastify.css";
 import AddMember from "../components/AddMember";
 import SearchableDropdown from "../components/SearchBox";
 
-const API_BASE = "/request/api/v1";
+const API_BASE = "/api/v1";
 
 const emptyStaffForm = {
   user_id: "",
@@ -405,14 +405,14 @@ const handleSubmitAttendance = async (event) => {
   };
 
 
-//   Get all sabbath school class members
+//   Get all registered members
 const fetchUsers = async () => {
   setLoadingUsers(true);
 
   try {
-    const response = await fetch("/request/api/v1/users");
+    const response = await fetch("/api/v1/users");
     const result = await response.json();
-    
+  
     if (!response.ok || result.status !== "ok") {
       throw new Error("Failed to fetch registered users.");
     }
@@ -568,7 +568,7 @@ if (staffExists) {
 
   try {
     const response = await fetch(
-      `/request/api/v1/classes/${selectedClass.id}/staffs`,
+      `/api/v1/classes/${selectedClass.id}/staffs`,
       {
         method: "POST",
         headers: {
@@ -596,7 +596,7 @@ if (staffExists) {
     setShowStaffForm(false);
     // Fetch the updated staff list
     const staffResponse = await fetch(
-      `/request/api/v1/classes/${selectedClass.id}/staffs`
+      `/api/v1/classes/${selectedClass.id}/staffs`
     );
 
     const staffResult = await staffResponse.json();
@@ -648,7 +648,7 @@ const handleCreateClass = async (event) => {
 
   try {
     const response = await fetch(
-      "/request/api/v1/classes",
+      "/api/v1/classes",
       {
         method: "POST",
         headers: {

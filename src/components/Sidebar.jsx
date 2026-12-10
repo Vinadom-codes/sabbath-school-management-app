@@ -6,7 +6,7 @@ import {FaAnglesRight, FaAnglesLeft, FaTableColumns, FaUsers,  FaSchool,  FaGear
 import logo from '../assets/images/adventist-logo.svg'
 import Main from "../components/Main"
 
-const API_URLl = "/request/api/v1/users";
+const API_URLl = "/api/v1/users";
 const Sidebar = () => {
     const [isToggled, setIsToggled] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false);

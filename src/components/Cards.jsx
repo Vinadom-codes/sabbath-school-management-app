@@ -7,7 +7,8 @@ import {
   FaUserGraduate,
   FaCircleXmark,
 } from "react-icons/fa6";
-const API_URL = "/request/api/v1";
+
+const API_URL = "/api/v1";
 
 function SummaryCards() {
     const [members, setMembers] = useState([]);

@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ClipLoader } from "react-spinners";
 import { ToastContainer, toast } from "react-toastify";
+import { FaRegTrashCan, FaXmark, FaTriangleExclamation } from "react-icons/fa6";
 import MemberTransfer from "../components/MemberTransfer";
 
-const API_URL = "/request/api/v1/users";
+const API_URL = "/api/v1/users";
 
 const emptyStudentForm = {
   email: "",
@@ -12,7 +13,7 @@ const emptyStudentForm = {
   last_name: "",
   phone: "",
   gender: "",
-  birth_date: "",
+  date_of_birth: "",
 };
 
 export default function Students() {
@@ -25,6 +26,9 @@ export default function Students() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+
 
   // Fetch all registered students.
   const fetchStudents = useCallback(async () => {
@@ -36,7 +40,7 @@ export default function Students() {
 
       if (!response.ok || result.status === "error") {
         throw new Error(
-         toast.error(result.message || "Failed to fetch students.") 
+         toast.error("Failed to fetch students." || result.message) 
         );
       }
 
@@ -103,14 +107,14 @@ useEffect(() => {
 }, [currentPage, totalPages]);
 
   // Update form fields.
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
+  // const handleInputChange = (event) => {
+  //   const { name, value } = event.target;
 
-    setStudentForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
-  };
+  //   setStudentForm((current) => ({
+  //     ...current,
+  //     [name]: value,
+  //   }));
+  // };
 
   // Submit a new student to the API.
   const handleAddStudent = async (event) => {
@@ -136,16 +140,15 @@ useEffect(() => {
           email: studentForm.email.trim(),
         }),
 
-        // if phone number is not emptyStudentForm, add phone number to this object
+        // if phone number is not empty, add phone number to this object
         ...(studentForm.phone.trim() && {
           phone: `+234${studentForm.phone.trim()}`,
         }),
 
-        ...(studentForm.birth_date && {
-          birth_date:studentForm.birth_date,
+        ...(studentForm.date_of_birth && {
+          date_of_birth:studentForm.date_of_birth,
         }),
       };
-
 
       const response = await fetch(API_URL, {
         method: "POST",
@@ -170,7 +173,7 @@ useEffect(() => {
       // Refresh the table to include the new student.
       await fetchStudents();
     } catch (error) {
-      toast.error(error.message || "Something went wrong.");
+      toast.error( error.message  );
     } finally {
       setIsSubmitting(false);
     }
@@ -241,10 +244,73 @@ const handleExportCSV = () => {
   toast.success("Student records exported successfully!");
 };
 
+// DELETING A STUDENT/USER
+const handleConfirmDelete = (student) => {
+  console.log(selectedStudent)
+    setSelectedStudent(student)
+    setIsDeleteModalOpen(true);
+    
+  };
+  const handleCloseModal = () => {
+  setIsDeleteModalOpen(false);
+  setSelectedStudent(null);
+};
+// Function to delete a student
+const handleDeleteStudent = async () => {
+    // Check if a student has been selected
+    if (!selectedStudent) {
+        toast.error("Please select a student to delete");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `api/v1/users/${selectedStudent.id}`,
+            {
+                method: "DELETE",
+            }
+        );
+
+        // Check if the request was successful
+        if (!response.ok) {
+            throw new Error("Failed to delete student");
+        }
+
+        // Show success message
+        toast.success("Student deleted successfully");
+
+        // Remove the deleted student from the frontend
+        // setStudents((previousStudents) =>
+        //     previousStudents.filter(
+        //         (student) => student.id !== selectedStudent
+        //     )
+        // );
+
+        // Clear selected student
+        setSelectedStudent(null);
+
+        // Close the delete confirmation modal
+        // setIsDeleteModalOpen(false);
+        handleCloseModal();
+        fetchStudents();
+    } catch (error) {
+        console.error("Error deleting student:", error);
+        toast.error(error.message || "Something went wrong");
+    }
+};
+
   return (
     <section id="main" className="ml-0 min-h-screen min-w-0 bg-slate-50 px-4 py-6 sm:px-6 lg:ml-20 lg:px-8">
-        <ToastContainer position="top-right" autoClose={3500} />
-
+        {/* <ToastContainer position="top-right" autoClose={3500} /> */}
+        <ToastContainer
+                position="top-right"
+                autoClose={3000}
+                hideProgressBar={false}
+                closeOnClick
+                pauseOnHover
+                draggable
+                theme="light"
+            />
         
 
       <div className="mx-auto max-w-7xl">
@@ -376,6 +442,9 @@ const handleExportCSV = () => {
                   <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     BIRTH DAY
                   </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        DELETE
+                  </th>      
                 </tr>
               </thead>
 
@@ -400,7 +469,7 @@ const handleExportCSV = () => {
                   paginatedStudents.map((student) => (
                     <tr
                       key={student.id}
-                      className="transition hover:bg-slate-50"
+                      className={`transition ${student.is_active === false ? "bg-red-100 hover:bg-red-50" : "hover:bg-slate-50"} `}
                     >
                       <td className="px-5 py-2">
                         <div className="flex items-center gap-3">
@@ -410,7 +479,8 @@ const handleExportCSV = () => {
                           </div>
 
                           <span className="font-medium text-slate-800">
-                            {student.first_name} {student.last_name}
+                            {student.first_name.charAt(0).toUpperCase() + student.first_name.slice(1).toLowerCase()} {student.last_name.charAt(0).toUpperCase() + student.last_name.slice(1).toLowerCase()}
+                            <p className="text-red-300 text-sm">{student.is_active === false && "Inactive" }</p>
                           </span>
                         </div>
                       </td>
@@ -425,7 +495,28 @@ const handleExportCSV = () => {
 
                      
                       <td className="px-3 py-2 text-sm text-slate-600"> {student.gender || "—"}</td>
-                      <td className="px-3 py-2 text-sm text-slate-600"> {student.birth_date || "—"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-600"> {student.date_of_birth || "—"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-600"> 
+                        {student.is_active === true 
+                        ? 
+                          <button
+                                type="button"
+                                onClick={() => handleConfirmDelete(student)}
+                                title={`Delete  ${student.first_name} ${student.last_name}`}
+                                className="inline-flex items-center
+                                justify-center w-9 h-9 rounded-xl
+                                bg-slate-100 text-slate-600
+                                hover:bg-red-600 hover:text-white
+                                transition duration-200"
+                          >
+                              <FaRegTrashCan size={17}/>
+
+                      </button>
+                        : 
+                        <h3 className="text-red-300">Deleted</h3>
+                        }
+                          
+                      </td>
                     </tr>
                   ))
                 ) : (
@@ -608,7 +699,7 @@ const handleExportCSV = () => {
                     type="text"
                     autoComplete="given-name"
                     value={studentForm.first_name}
-                    onChange={handleInputChange}
+                    onChange={(event) => setStudentForm({...studentForm, first_name: event.target.value})}
                     placeholder="Enter first name"
                     required
                     maxLength={100}
@@ -631,7 +722,7 @@ const handleExportCSV = () => {
                     type="text"
                     autoComplete="family-name"
                     value={studentForm.last_name}
-                    onChange={handleInputChange}
+                    onChange={(event) => setStudentForm({...studentForm, last_name: event.target.value})}
                     placeholder="Enter last name"
                     required
                     maxLength={100}
@@ -654,7 +745,7 @@ const handleExportCSV = () => {
                     type="email"
                     autoComplete="email"
                     value={studentForm.email}
-                    onChange={handleInputChange}
+                    onChange={(event) => setStudentForm({...studentForm, email: event.target.value})}
                     placeholder="student@example.com"
                     maxLength={254}
                     disabled={isSubmitting}
@@ -676,7 +767,7 @@ const handleExportCSV = () => {
                     type="tel"
                     autoComplete="tel"
                     value={studentForm.phone}
-                    onChange={handleInputChange}
+                    onChange={(event) => setStudentForm({...studentForm, phone: event.target.value})}
                     placeholder="09024420018"
                     // pattern="^\+[1-9]\d{1,14}$"
                     // title="Enter a valid international phone number, e.g. +2349024420018"
@@ -698,7 +789,7 @@ const handleExportCSV = () => {
                             id="gender"
                             name="gender"
                             value={studentForm.gender}
-                            onChange={handleInputChange}
+                            onChange={(event) => setStudentForm({...studentForm, gender: event.target.value})}
                             required
                             disabled={isSubmitting}
                             className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
@@ -717,8 +808,8 @@ const handleExportCSV = () => {
                       <input
                         type="date"
                         name="birth_date"
-                        value={studentForm.birth_date}
-                        onChange={handleInputChange}
+                        value={studentForm.date_of_birth}
+                        onChange={(event) => setStudentForm({...studentForm, date_of_birth: event.target.value})}
                         max={new Date().toISOString().split("T")[0]}
                         className="w-full px-4 py-3 border border-slate-200
                         rounded-xl outline-none focus:border-blue-500
@@ -762,6 +853,63 @@ const handleExportCSV = () => {
           </div>
         </div>
       )}
+
+
+      {/* Confirmation Delete Modal */}
+      {isDeleteModalOpen && selectedStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          >
+            {/* Header & Close Icon */}
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-600">
+                  <FaTriangleExclamation className="text-lg" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Confirm Deletion
+                </h3>
+              </div>
+
+              <button
+                onClick={handleCloseModal}
+                aria-label="Close modal"
+                className="text-gray-400 hover:text-gray-600 transition"
+              >
+                <FaXmark className="text-lg" />
+              </button>
+            </div>
+
+            {/* Message */}
+            <p className="mt-3 text-sm text-gray-600">
+              Are you sure you want to delete <b>{selectedStudent.first_name.charAt(0).toUpperCase() + selectedStudent.first_name.slice(1).toLowerCase()} {selectedStudent.last_name.charAt(0).toUpperCase() + selectedStudent.last_name.slice(1).toLowerCase()}</b> ? This action cannot be
+              undone.
+            </p>
+
+            {/* Action Buttons */}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={handleCloseModal}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleDeleteStudent}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+              >
+                <FaRegTrashCan />
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }

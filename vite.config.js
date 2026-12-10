@@ -10,10 +10,10 @@ export default defineConfig({
   ],
    server: {
     proxy: {
-      "/request": {
+      "/api/v1": {
         target: "http://localhost:8080",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/request/, ""),
+        // rewrite: (path) => path.replace(/^\/request/, ""),
       },
     },
   },

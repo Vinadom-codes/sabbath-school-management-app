@@ -84,7 +84,7 @@ const handleAddMember = async (event) => {
 
       try {
         const response = await fetch(
-          `/request/api/v1/classes/${encodeURIComponent(selectedClassId)}/membership`,
+          `/api/v1/classes/${encodeURIComponent(selectedClassId)}/membership`,
           {
             method: "POST",
             headers: {
@@ -128,7 +128,7 @@ const handleAddMember = async (event) => {
     
     // Refresh membership list after all requests.
     const membersResponse = await fetch(
-      `/request/api/v1/classes/${encodeURIComponent(selectedClassId)}/membership`
+      `/api/v1/classes/${encodeURIComponent(selectedClassId)}/membership`
     );
 
     const membersResult = await membersResponse.json();
